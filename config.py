@@ -44,12 +44,21 @@ SERIAL_TIMEOUT: float = 5.0
 # ------------------------------------------------------------------ #
 
 # LoRaWAN regional parameters plan.
-# Supported values: "EU868", "US915", "AU915", "AS923", "KR920", "IN865"
-# Reserved for future use: regional channel plans and duty-cycle enforcement.
+# Supported values: "EU868", "EU433", "US915", "AU915", "AS923", "KR920", "IN865"
+#
+# EU433 regional parameters (433 MHz ISM band):
+#   - Frequency band  : 433.05–434.79 MHz
+#   - Default channels: 433.175, 433.375, 433.575 MHz
+#   - Default data rate: DR0 = SF12 / 125 kHz (same index mapping as EU868)
+#   - Duty cycle      : ≤10 % per sub-band (EU 433 MHz ISM regulations)
+#
+# Regional channel plans and duty-cycle enforcement are handled by the
+# network server and/or the transceiver module firmware; this application
+# layer is region-agnostic.
 REGION: str = "EU868"
 
 # Data-rate index used for the first JoinRequest transmission.
-# For EU868 DR0 = SF12/125 kHz (longest range, slowest).
+# For EU868/EU433 DR0 = SF12/125 kHz (longest range, slowest).
 # Reserved for future use: configurable data-rate selection.
 JOIN_DR: int = 0
 

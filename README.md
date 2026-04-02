@@ -17,6 +17,7 @@ network using the standard **OTAA** (Over-The-Air Activation) process.
 | Session keys | NwkSKey & AppSKey derived from JoinAccept (§6.2.5) |
 | Uplink frames | Confirmed or unconfirmed data up, incrementing FCntUp |
 | Retry logic | Exponential back-off between join attempts |
+| Supported regions | EU868, EU433, US915, AU915, AS923, KR920, IN865 |
 
 ---
 
