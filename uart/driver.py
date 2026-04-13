@@ -12,23 +12,12 @@ primitives used by the LoRaWAN stack:
 
 Wire framing
 ────────────
-Many UART-connected LoRa modules (e.g. Ebyte E22, RAK3172 in binary mode,
-custom STM32 + SX126x firmware) use a simple length-prefixed binary frame:
-
-    ┌─────────┬──────────────────────────────┐
-    │  2 bytes│  N bytes                     │
-    │  length │  payload  (LoRaWAN PHY frame)│
-    └─────────┴──────────────────────────────┘
-
-    • length is a 16-bit big-endian unsigned integer equal to len(payload).
-
-This framing is straightforward, collision-free, and easy to implement in
-embedded firmware.  Adjust _frame() / _read_frame() if your module uses a
-different wire format (e.g. SLIP, HDLC, AT commands).
+Raw LoRaWAN PHY payloads are transmitted and received without any additional
+framing header.  The bytes written to (or read from) the serial port are the
+LoRaWAN PHY frame bytes verbatim.
 """
 
 import logging
-import struct
 import time
 from typing import Optional
 
@@ -46,7 +35,7 @@ class UartDriverError(Exception):
 
 
 class UartDriver:
-    """Length-prefixed binary UART driver for a LoRa transceiver module."""
+    """UART driver for a LoRa transceiver module."""
 
     def __init__(self, port: str, baudrate: int = 115200, timeout: float = 5.0) -> None:
         """Open the serial port.
@@ -149,33 +138,40 @@ class UartDriver:
 
     @staticmethod
     def _frame(payload: bytes) -> bytes:
-        """Wrap *payload* in a 2-byte big-endian length header."""
-        return struct.pack(">H", len(payload)) + payload
+        """Return *payload* unchanged; no length header is prepended."""
+        return payload
 
     def _read_frame(self, deadline: float) -> Optional[bytes]:
-        """Read one length-prefixed frame from the serial port.
+        """Read one raw frame from the serial port.
 
-        Returns ``None`` if the deadline expires before a full frame is read.
+        Waits for the first byte to arrive within *deadline*, then reads all
+        bytes currently buffered in the serial receive buffer to form the frame.
+        Frame boundaries rely on the transceiver having buffered the complete
+        PHY payload before outputting bytes over UART.
+
+        Returns ``None`` if the deadline expires before any data is received.
+
+        Raises:
+            UartDriverError: If the received frame exceeds ``_MAX_PAYLOAD`` bytes.
         """
-        # Read 2-byte length header
-        header = self._read_exactly(2, deadline)
-        if header is None:
+        # Wait for the first byte within the deadline
+        first = self._read_exactly(1, deadline)
+        if first is None:
             return None
 
-        (length,) = struct.unpack(">H", header)
-        if length == 0 or length > _MAX_PAYLOAD:
+        # Read all bytes currently in the receive buffer
+        buf = bytearray(first)
+        in_waiting = self._serial.in_waiting
+        if in_waiting > 0:
+            extra = self._serial.read(in_waiting)
+            buf.extend(extra)
+
+        if len(buf) > _MAX_PAYLOAD:
             raise UartDriverError(
-                f"Received invalid frame length: {length}. "
-                "Possible framing error or wrong baud rate."
+                f"Received frame length {len(buf)} exceeds maximum {_MAX_PAYLOAD}"
             )
 
-        # Read payload
-        payload = self._read_exactly(length, deadline)
-        if payload is None:
-            raise UartDriverError(
-                f"Incomplete frame: expected {length} bytes but timed out"
-            )
-        return payload
+        return bytes(buf)
 
     def _read_exactly(self, n: int, deadline: float) -> Optional[bytes]:
         """Read exactly *n* bytes, respecting *deadline*.

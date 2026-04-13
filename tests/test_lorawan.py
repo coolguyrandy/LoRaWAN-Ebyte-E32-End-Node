@@ -420,16 +420,12 @@ class TestUartDriverFraming(unittest.TestCase):
     def test_frame_structure(self):
         payload = b"hello lorawan"
         frame = UartDriver._frame(payload)
-        length_header = struct.pack(">H", len(payload))
-        self.assertEqual(frame[:2], length_header)
-        self.assertEqual(frame[2:], payload)
+        self.assertEqual(frame, payload)
 
     def test_frame_roundtrip(self):
         payload = bytes(range(20))
         frame = UartDriver._frame(payload)
-        length, = struct.unpack(">H", frame[:2])
-        self.assertEqual(length, len(payload))
-        self.assertEqual(frame[2 : 2 + length], payload)
+        self.assertEqual(frame, payload)
 
     @patch("uart.driver.serial.Serial")
     def test_transmit_validates_empty_payload(self, mock_serial_cls):
