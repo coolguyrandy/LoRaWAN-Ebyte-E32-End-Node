@@ -16,13 +16,13 @@ byte order used on the air / in ChirpStack:
 # ------------------------------------------------------------------ #
 
 # 64-bit globally unique device identifier (big-endian hex string)
-DEV_EUI: str = "0000000000000000"
+DEV_EUI: str = "0102030405060708"
 
 # 64-bit join / application EUI (big-endian hex string)
 JOIN_EUI: str = "0000000000000000"
 
 # 128-bit AES application key (big-endian hex string)
-APP_KEY: str = "00000000000000000000000000000000"
+APP_KEY: str = "2B7E151628AED2A6ABF7158809CF4F3C"
 
 # ------------------------------------------------------------------ #
 # UART / serial port settings
@@ -31,10 +31,10 @@ APP_KEY: str = "00000000000000000000000000000000"
 # Serial port connected to the LoRa transceiver module
 # Linux examples : "/dev/ttyUSB0", "/dev/ttyAMA0"
 # Windows example: "COM3"
-SERIAL_PORT: str = "/dev/ttyUSB0"
+SERIAL_PORT: str = "/dev/ttyS4"
 
 # Baud rate expected by the transceiver module
-SERIAL_BAUDRATE: int = 115200
+SERIAL_BAUDRATE: int = 9600
 
 # Seconds to wait for a response from the transceiver
 SERIAL_TIMEOUT: float = 5.0
@@ -55,7 +55,7 @@ SERIAL_TIMEOUT: float = 5.0
 # Regional channel plans and duty-cycle enforcement are handled by the
 # network server and/or the transceiver module firmware; this application
 # layer is region-agnostic.
-REGION: str = "EU868"
+REGION: str = "EU433"
 
 # Data-rate index used for the first JoinRequest transmission.
 # For EU868/EU433 DR0 = SF12/125 kHz (longest range, slowest).
