@@ -16,13 +16,13 @@ byte order used on the air / in ChirpStack:
 # ------------------------------------------------------------------ #
 
 # 64-bit globally unique device identifier (big-endian hex string)
-DEV_EUI: str = "0102030405060708"
+DEV_EUI: str = ""
 
 # 64-bit join / application EUI (big-endian hex string)
-JOIN_EUI: str = "0000000000000000"
+JOIN_EUI: str = ""
 
 # 128-bit AES application key (big-endian hex string)
-APP_KEY: str = "2B7E151628AED2A6ABF7158809CF4F3C"
+APP_KEY: str = ""
 
 # ------------------------------------------------------------------ #
 # UART / serial port settings
